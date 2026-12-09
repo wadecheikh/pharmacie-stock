@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Stock Pharmacie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#14231c;--mu:#5d7068;--bd:#dbe5df;--ac:#0f7a4f;--act:#fff;--rd:#c62828;--rdb:#fde8e8;--or:#b45309;--orb:#fef0dc;--ye:#8a6d00;--yeb:#fdf6d3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--tx:#e8f0ec;--mu:#9bb0a6;--bd:#2a3b32;--ac:#3ecf8e;--act:#07261a;--rd:#ff8a80;--rdb:#3b1a1a;--or:#ffb86b;--orb:#3a2810;--ye:#f0d56a;--yeb:#352f0d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#18231d;--tx:#e8f0ec;--mu:#9bb0a6;--bd:#2a3b32;--ac:#3ecf8e;--act:#07261a;--rd:#ff8a80;--rdb:#3b1a1a;--or:#ffb86b;--orb:#3a2810;--ye:#f0d56a;--yeb:#352f0d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:12px 14px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+h1{font-size:19px;margin:0}h2{font-size:15px;margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:11px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+nav button.on{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mu{color:var(--mu);font-size:13px}
+.b{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.r{background:var(--rdb);color:var(--rd)}.o{background:var(--orb);color:var(--or)}.y{background:var(--yeb);color:var(--ye)}.g{background:var(--bd);color:var(--tx)}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.btn{padding:12px 16px;border:0;border-radius:10px;background:var(--ac);color:var(--act);font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}.btn.d{background:var(--rdb);color:var(--rd)}
+.btn.sm{padding:7px 11px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick{cursor:pointer}.pick.on{border-color:var(--ac);outline:2px solid var(--ac)}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1}
+#msg{min-height:22px;margin-top:8px;font-weight:600}
+.hide{display:none}
+.wa{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.link{background:none;border:0;color:var(--mu);font:inherit;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<header><h1>💊 Stock Pharmacie</h1><button class="link hide" id="out">Déconnexion</button></header>
+<div id="boot" class="card">Chargement…</div>
+
+<section id="auth" class="card hide">
+  <b>Connexion</b><p class="mu">Saisissez votre e-mail : vous recevrez un lien de connexion.</p>
+  <input id="em" type="email" placeholder="vous@exemple.com" autocomplete="email">
+  <button class="btn" id="send" style="width:100%;margin-top:8px">Recevoir le lien</button><div id="am" class="mu" style="margin-top:8px"></div>
+</section>
+
+<section id="setup" class="card hide">
+  <b>Aucune pharmacie liée à ce compte</b>
+  <p class="mu">Vendeur : demandez au pharmacien de vous inviter avec cet e-mail, puis rechargez la page. Pharmacien : créez votre pharmacie.</p>
+  <input id="pn" placeholder="Nom de la pharmacie"><button class="btn" id="pc" style="width:100%;margin-top:8px">Créer ma pharmacie</button>
+</section>
+
+<div id="app" class="hide">
+<nav><button data-t="m" class="on">Matin</button><button data-t="x">Entrée / Sortie</button><button data-t="p">Produits</button></nav>
+<section id="t-m" class="hide">
+  <button class="btn" id="obtn" style="width:100%">📲 Bon de commande</button>
+  <div id="order" class="card hide" style="margin-top:8px"></div>
+  <h2>Sous le seuil <span class="b r" id="nl">0</span></h2><div id="low"></div>
+  <h2>Périme dans 60 jours <span class="b o" id="ne">0</span></h2><div id="exp"></div>
+</section>
+<section id="t-x" class="hide">
+  <input id="q" type="search" placeholder="Rechercher un produit…" autocomplete="off">
+  <div id="res" style="margin-top:8px"></div>
+  <div id="form" class="card hide">
+    <div class="row"><b id="fn"></b><span class="b g" id="fs"></span></div>
+    <div class="seg"><button class="btn" id="mo">Vente (sortie)</button><button class="btn s" id="mi">Livraison (entrée)</button></div>
+    <div id="inf" class="hide grid" style="margin-bottom:8px"><input id="lot" placeholder="N° de lot"><input id="exd" type="date" aria-label="Date de péremption"></div>
+    <div class="grid"><input id="qty" type="number" inputmode="numeric" min="1" value="1" aria-label="Quantité"><button class="btn" id="go">Valider</button></div>
+    <div id="msg"></div>
+  </div>
+</section>
+<section id="t-p" class="hide"><div id="padd"></div><div id="plist"></div></section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://VOTRE-PROJET.supabase.co';
+const SUPABASE_ANON_KEY='VOTRE_CLE_ANON_PUBLIQUE';
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x==='value')e.value=v;else e.setAttribute(x,v)}e.append(...k.flat().filter(c=>c!=null&&c!==false));return e};
+const fmt=n=>new Intl.NumberFormat('fr-FR').format(n)+' FCFA';
+let P=[],L=[],tab='m',sel=null,mode='out',edit=null,canEdit=false,PH=null,today,confirmDel=null,ord={},bootedFor=null;
+const dl=e=>Math.round((new Date(e+'T00:00:00')-today)/864e5);
+const lotsOf=id=>L.filter(l=>l.product_id===id);
+const stock=id=>lotsOf(id).filter(l=>dl(l.exp)>=0).reduce((s,l)=>s+l.qty,0);
+const dfr=d=>new Date(d+'T00:00:00').toLocaleDateString('fr-FR');
+const show=id=>{for(const x of['boot','auth','setup','app'])$(x).classList.toggle('hide',x!==id)};
+
+/* ---------- Connexion (lien magique) ---------- */
+$('send').onclick=async()=>{
+  const email=$('em').value.trim();if(!email)return;
+  $('send').disabled=true;
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('am').textContent=error?'Échec de l’envoi : '+error.message:'Lien envoyé. Ouvrez votre e-mail sur cet appareil.';
+  $('send').disabled=false;
+};
+$('out').onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((_,s)=>{
+  $('out').classList.toggle('hide',!s);
+  if(!s){bootedFor=null;show('auth');return}
+  if(bootedFor===s.user.id)return;bootedFor=s.user.id;
+  setTimeout(()=>start(),0);
+});
+
+async function membership(){const{data}=await sb.from('members').select('pharmacie_id,role').limit(1);return data&&data[0]}
+async function start(){
+  show('boot');
+  let m=await membership();
+  if(!m){await sb.rpc('rejoindre');m=await membership()}
+  if(!m){show('setup');return}
+  PH=m.pharmacie_id;canEdit=m.role==='pharmacien';
+  await load();show('app');render();
+}
+$('pc').onclick=async()=>{const n=$('pn').value.trim();if(!n)return;const{error}=await sb.rpc('creer_pharmacie',{p_nom:n});if(!error)start();else alert(error.message)};
+
+async function load(){
+  const[a,b]=await Promise.all([sb.from('products').select('*'),sb.from('lots').select('*')]);
+  P=a.data||[];L=b.data||[];
+}
+const reload=async()=>{await load();render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PH)reload()});
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+function badgeExp(d){return d<0?h('span',{class:'b r'},'Périmé'):h('span',{class:'b '+(d<=15?'r':d<=30?'o':'y')},'J-'+d)}
+
+function render(){
+  today=new Date();today.setHours(0,0,0,0);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  for(const t of['m','x','p'])$('t-'+t).classList.toggle('hide',t!==tab);
+  if(tab==='m')renderM();if(tab==='x')renderX();if(tab==='p')renderP();
+}
+function lowList(){return P.filter(p=>stock(p.id)<=p.seuil).sort((a,b)=>stock(a.id)/(a.seuil||1)-stock(b.id)/(b.seuil||1))}
+
+/* ---------- Écran du matin ---------- */
+function renderM(){
+  const low=lowList();
+  $('nl').textContent=low.length;
+  $('low').replaceChildren(...(low.length?low.map(p=>{const s=stock(p.id);return h('div',{class:'card row'},h('div',{},h('b',{},p.nom),h('div',{class:'mu'},'Seuil : '+p.seuil)),h('span',{class:'b '+(s===0?'r':'o')},s===0?'Rupture':s+' en stock'))}):[h('div',{class:'mu'},'Rien sous le seuil ✔')]));
+  const ex=L.filter(l=>l.qty>0&&dl(l.exp)<=60).map(l=>({l,p:P.find(x=>x.id===l.product_id),d:dl(l.exp)})).filter(x=>x.p).sort((a,b)=>a.d-b.d);
+  $('ne').textContent=ex.length;
+  $('exp').replaceChildren(...(ex.length?ex.map(({l,p,d})=>h('div',{class:'card row'},h('div',{},h('b',{},p.nom),h('div',{class:'mu'},'Lot '+l.lot+' · '+dfr(l.exp)+' · '+l.qty+' unités')),badgeExp(d))):[h('div',{class:'mu'},'Aucune péremption proche ✔')]));
+  if(!$('order').classList.contains('hide'))renderOrder();
+}
+$('obtn').onclick=()=>{$('order').classList.toggle('hide');renderOrder()};
+function renderOrder(){
+  const low=lowList(),box=$('order');
+  if(!low.length){box.replaceChildren(h('div',{class:'mu'},'Rien à commander pour le moment.'));return}
+  low.forEach(p=>{if(ord[p.id]==null)ord[p.id]=Math.max(p.seuil*2-stock(p.id),1)});
+  let ph='';try{ph=localStorage.getItem('fourn')||''}catch(e){}
+  const phone=h('input',{type:'tel',placeholder:'N° WhatsApp du fournisseur (ex. 221770000000)',value:ph});
+  const wa=h('a',{class:'btn wa',target:'_blank',rel:'noopener'},'Envoyer sur WhatsApp');
+  const cp=h('button',{class:'btn s wa',style:'width:100%'},'Copier la liste');
+  const text=()=>'Bonjour, bon de commande du '+new Date().toLocaleDateString('fr-FR')+' :\n'+low.filter(p=>ord[p.id]>0).map(p=>'• '+p.nom+' × '+ord[p.id]).join('\n')+'\nMerci !';
+  const upd=()=>{const d=phone.value.replace(/\D/g,'');try{localStorage.setItem('fourn',phone.value)}catch(e){}wa.href='https://wa.me/'+d+'?text='+encodeURIComponent(text())};
+  phone.oninput=upd;
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(text());cp.textContent='Copié ✔'}catch(e){cp.textContent='Copie impossible'}};
+  box.replaceChildren(h('b',{},'Bon de commande'),h('div',{class:'mu',style:'margin-bottom:8px'},'Quantités modifiables avant l’envoi.'),
+    ...low.map(p=>h('div',{class:'row',style:'margin-bottom:6px'},h('span',{},p.nom),h('input',{type:'number',min:'0',value:ord[p.id],style:'width:90px',oninput:e=>{ord[p.id]=+e.target.value||0;upd()}}))),
+    phone,wa,cp);
+  upd();
+}
+
+/* ---------- Entrée / Sortie ---------- */
+function renderX(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=P.filter(p=>!q||p.nom.toLowerCase().includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).slice(0,8);
+  $('res').replaceChildren(...(list.length?list.map(p=>h('div',{class:'card row pick'+(p.id===sel?' on':''),onclick:()=>{sel=p.id;$('msg').textContent='';renderX();$('qty').focus()}},h('b',{},p.nom),h('span',{class:'mu'},stock(p.id)+' en stock'))):[h('div',{class:'mu'},P.length?'Aucun résultat.':'Aucun produit : le pharmacien doit d’abord en créer.')]));
+  const p=P.find(x=>x.id===sel);
+  $('form').classList.toggle('hide',!p);
+  if(p){$('fn').textContent=p.nom;$('fs').textContent=stock(p.id)+' en stock'}
+  $('mo').className='btn'+(mode==='out'?'':' s');$('mi').className='btn'+(mode==='in'?'':' s');
+  $('inf').classList.toggle('hide',mode!=='in');
+}
+$('q').oninput=renderX;
+$('mo').onclick=()=>{mode='out';renderX()};$('mi').onclick=()=>{mode='in';renderX()};
+const say=(t,ok)=>{const m=$('msg');m.textContent=t;m.style.color=ok?'var(--ac)':'var(--rd)'};
+$('go').onclick=async()=>{
+  const p=P.find(x=>x.id===sel),q=Math.floor(+$('qty').value);
+  if(!p||!(q>0))return say('Quantité invalide');
+  const lot=$('lot').value.trim(),ex=$('exd').value;
+  if(mode==='in'&&(!lot||!ex))return say('Lot et date de péremption requis');
+  $('go').disabled=true;
+  const{error}=await sb.rpc('mouvement',{p_product:p.id,p_type:mode,p_qty:q,p_lot:mode==='in'?lot:null,p_exp:mode==='in'?ex:null});
+  $('go').disabled=false;
+  if(error)return say(error.message);
+  say((mode==='in'?'Entrée':'Vente')+' enregistrée : '+q+' × '+p.nom,true);
+  $('qty').value=1;$('lot').value='';await reload();
+};
+
+/* ---------- Produits & équipe ---------- */
+function renderP(){
+  const add=$('padd');
+  if(canEdit&&!add.firstChild){
+    const n=h('input',{placeholder:'Nom du produit'}),pr=h('input',{type:'number',placeholder:'Prix (FCFA)'}),s=h('input',{type:'number',placeholder:'Seuil d’alerte'});
+    const em=h('input',{type:'email',placeholder:'E-mail du vendeur à inviter'}),im=h('div',{class:'mu'});
+    add.append(
+      h('div',{class:'card'},h('b',{},'Nouveau produit'),h('div',{style:'height:8px'}),n,h('div',{class:'grid',style:'margin:8px 0'},pr,s),
+        h('button',{class:'btn',onclick:async()=>{if(!n.value.trim())return;const{error}=await sb.from('products').insert({pharmacie_id:PH,nom:n.value.trim(),prix:+pr.value||0,seuil:+s.value||0});if(error)return alert(error.message);n.value=pr.value=s.value='';reload()}},'Ajouter')),
+      h('div',{class:'card'},h('b',{},'Équipe'),h('div',{class:'mu',style:'margin:4px 0 8px'},'Le vendeur invité rejoint la pharmacie à sa première connexion avec cet e-mail.'),em,
+        h('button',{class:'btn s',style:'margin-top:8px',onclick:async()=>{if(!em.value.trim())return;const{error}=await sb.from('invitations').insert({pharmacie_id:PH,email:em.value.trim().toLowerCase()});im.textContent=error?error.message:'Invitation enregistrée.';if(!error)em.value=''}},'Inviter'),im));
+  }
+  const rows=[...P].sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(p=>{
+    if(edit===p.id){
+      const n=h('input',{value:p.nom}),pr=h('input',{type:'number',value:p.prix}),s=h('input',{type:'number',value:p.seuil});
+      return h('div',{class:'card'},n,h('div',{class:'grid',style:'margin:8px 0'},pr,s),h('div',{class:'grid'},
+        h('button',{class:'btn',onclick:async()=>{const{error}=await sb.from('products').update({nom:n.value.trim()||p.nom,prix:+pr.value||0,seuil:+s.value||0}).eq('id',p.id);if(error)return alert(error.message);edit=null;reload()}},'Enregistrer'),
+        h('button',{class:'btn s',onclick:()=>{edit=null;renderP()}},'Annuler')));
+    }
+    const ls=lotsOf(p.id).filter(l=>l.qty>0).sort((a,b)=>a.exp<b.exp?-1:1);
+    return h('div',{class:'card'},h('div',{class:'row'},h('b',{},p.nom),h('span',{class:'b g'},stock(p.id)+' en stock')),
+      h('div',{class:'mu'},fmt(p.prix)+' · seuil '+p.seuil),
+      ...ls.map(l=>h('div',{class:'row mu'},h('span',{},'Lot '+l.lot+' · '+dfr(l.exp)),h('span',{},l.qty+' ',badgeExp(dl(l.exp))))),
+      canEdit&&h('div',{class:'grid',style:'margin-top:8px'},
+        h('button',{class:'btn s sm',onclick:()=>{edit=p.id;renderP()}},'Modifier'),
+        h('button',{class:'btn d sm',onclick:async()=>{if(confirmDel!==p.id){confirmDel=p.id;renderP();return}
+          const{error}=await sb.from('products').delete().eq('id',p.id);confirmDel=null;if(error)alert(error.message);reload()}},confirmDel===p.id?'Confirmer la suppression':'Supprimer')));
+  });
+  $('plist').replaceChildren(...(rows.length?rows:[h('div',{class:'mu'},'Aucun produit.')]));
+}
+</script>
+</body>
+</html>
